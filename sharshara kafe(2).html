@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sharshara Kafe — Boshqaruv Paneli</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0d14;
+  --surface: #111620;
+  --surface2: #161c2c;
+  --border: rgba(255,255,255,0.07);
+  --accent: #4fc3a1;
+  --accent2: #f7c96e;
+  --red: #e05c5c;
+  --text: #e8eaf0;
+  --muted: #7a8499;
+  --card: #141928;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── LOGIN ── */
+#loginScreen {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  background: radial-gradient(ellipse at 60% 40%, #1a2a3a 0%, #0a0d14 70%);
+  position:relative;
+  overflow:hidden;
+}
+
+#loginScreen::before {
+  content:'';
+  position:absolute;
+  width:600px; height:600px;
+  border-radius:50%;
+  background: radial-gradient(circle, rgba(79,195,161,0.08) 0%, transparent 70%);
+  top:-100px; right:-100px;
+  pointer-events:none;
+}
+#loginScreen::after {
+  content:'';
+  position:absolute;
+  width:400px; height:400px;
+  border-radius:50%;
+  background: radial-gradient(circle, rgba(247,201,110,0.07) 0%, transparent 70%);
+  bottom:-100px; left:-100px;
+  pointer-events:none;
+}
+
+.waterfall-bg {
+  position:absolute;
+  inset:0;
+  background: 
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px, transparent 8px,
+      rgba(79,195,161,0.02) 8px, rgba(79,195,161,0.02) 9px
+    );
+  pointer-events:none;
+}
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius:20px;
+  padding:48px 44px;
+  width:420px;
+  max-width:95vw;
+  position:relative;
+  z-index:2;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(79,195,161,0.1);
+  animation: fadeUp .6s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(30px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.login-logo {
+  text-align:center;
+  margin-bottom:32px;
+}
+
+.login-logo .logo-icon {
+  font-size:48px;
+  display:block;
+  margin-bottom:10px;
+  filter: drop-shadow(0 0 20px rgba(79,195,161,0.5));
+}
+
+.login-logo h1 {
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  font-weight:900;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.login-logo p {
+  color:var(--muted);
+  font-size:13px;
+  margin-top:4px;
+  letter-spacing:0.05em;
+}
+
+.form-group {
+  margin-bottom:18px;
+}
+
+.form-group label {
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+.form-group input {
+  width:100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius:10px;
+  padding:13px 16px;
+  color:var(--text);
+  font-size:15px;
+  font-family:'DM Sans',sans-serif;
+  outline:none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.form-group input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79,195,161,0.12);
+}
+
+.login-btn {
+  width:100%;
+  background: linear-gradient(135deg, var(--accent), #38a884);
+  border:none;
+  border-radius:10px;
+  padding:14px;
+  color:#0a0d14;
+  font-size:15px;
+  font-weight:700;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;
+  margin-top:8px;
+  transition: transform .15s, box-shadow .15s;
+  letter-spacing:0.03em;
+}
+
+.login-btn:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(79,195,161,0.3); }
+.login-btn:active { transform:translateY(0); }
+
+.login-error {
+  background: rgba(224,92,92,0.12);
+  border:1px solid rgba(224,92,92,0.3);
+  border-radius:8px;
+  padding:10px 14px;
+  color:var(--red);
+  font-size:13px;
+  margin-top:14px;
+  display:none;
+  text-align:center;
+}
+
+/* ── APP ── */
+#app { display:none; min-height:100vh; }
+
+/* Sidebar */
+.sidebar {
+  position:fixed;
+  left:0; top:0; bottom:0;
+  width:260px;
+  background: var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  z-index:100;
+  transition: transform .3s;
+}
+
+.sidebar-logo {
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--border);
+}
+
+.sidebar-logo .brand {
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  font-weight:900;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.sidebar-logo .sub {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:2px;
+}
+
+.nav-section {
+  padding:10px 12px 4px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-top:8px;
+}
+
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 16px;
+  margin:2px 8px;
+  border-radius:10px;
+  cursor:pointer;
+  color:var(--muted);
+  font-size:14px;
+  font-weight:500;
+  transition: all .15s;
+  border:none;
+  background:none;
+  width:calc(100% - 16px);
+  text-align:left;
+}
+
+.nav-item:hover { background:rgba(255,255,255,0.05); color:var(--text); }
+.nav-item.active { background:rgba(79,195,161,0.12); color:var(--accent); }
+.nav-item .icon { font-size:18px; width:24px; text-align:center; }
+
+.nav-badge {
+  margin-left:auto;
+  background:var(--accent);
+  color:#0a0d14;
+  border-radius:20px;
+  padding:1px 8px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.sidebar-footer {
+  margin-top:auto;
+  padding:16px 12px;
+  border-top:1px solid var(--border);
+}
+
+.user-chip {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.04);
+}
+
+.user-avatar {
+  width:36px; height:36px;
+  border-radius:50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:14px; color:#0a0d14;
+}
+
+.user-info .name { font-size:13px; font-weight:600; }
+.user-info .role { font-size:11px; color:var(--muted); }
+
+.logout-btn {
+  margin-left:auto;
+  background:none;
+  border:none;
+  cursor:pointer;
+  color:var(--muted);
+  font-size:18px;
+  padding:4px;
+  border-radius:6px;
+  transition:color .2s;
+}
+.logout-btn:hover { color:var(--red); }
+
+/* Main */
+.main {
+  margin-left:260px;
+  min-height:100vh;
+  background: var(--bg);
+}
+
+.topbar {
+  background:rgba(10,13,20,0.9);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:14px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky; top:0; z-index:50;
+}
+
+.page-title {
+  font-size:17px;
+  font-weight:600;
+}
+
+.topbar-right {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  font-size:13px;
+  color:var(--muted);
+}
+
+.date-badge {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:6px 12px;
+  font-size:12px;
+}
+
+.content {
+  padding:28px;
+  max-width:1200px;
+}
+
+/* Sections */
+.section { display:none; }
+.section.active { display:block; animation: fadeIn .3s ease; }
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* Stats */
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+  gap:16px;
+  margin-bottom:28px;
+}
+
+.stat-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+}
+
+.stat-card::before {
+  content:'';
+  position:absolute;
+  top:-30px; right:-30px;
+  width:100px; height:100px;
+  border-radius:50%;
+  background:var(--accent-glow, rgba(79,195,161,0.08));
+}
+
+.stat-label { font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.06em; }
+.stat-val { font-size:28px; font-weight:700; margin:6px 0 4px; }
+.stat-sub { font-size:12px; color:var(--muted); }
+.stat-icon { font-size:28px; margin-bottom:8px; }
+
+/* Cards */
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:20px;
+}
+
+.card-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+
+.card-title {
+  font-size:15px;
+  font-weight:700;
+}
+
+/* Buttons */
+.btn {
+  border:none;
+  border-radius:8px;
+  padding:9px 18px;
+  font-size:13px;
+  font-weight:600;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;
+  transition: all .15s;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+.btn-primary {
+  background:var(--accent);
+  color:#0a0d14;
+}
+.btn-primary:hover { background:#38c9a5; }
+
+.btn-danger {
+  background:rgba(224,92,92,0.15);
+  color:var(--red);
+  border:1px solid rgba(224,92,92,0.3);
+}
+.btn-danger:hover { background:rgba(224,92,92,0.25); }
+
+.btn-ghost {
+  background:rgba(255,255,255,0.06);
+  color:var(--text);
+}
+.btn-ghost:hover { background:rgba(255,255,255,0.1); }
+
+.btn-warning {
+  background:rgba(247,201,110,0.15);
+  color:var(--accent2);
+  border:1px solid rgba(247,201,110,0.3);
+}
+.btn-warning:hover { background:rgba(247,201,110,0.25); }
+
+/* Table */
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+th {
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.07em;
+  color:var(--muted);
+  padding:10px 12px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+}
+
+td {
+  padding:12px 12px;
+  font-size:14px;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  vertical-align:middle;
+}
+
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(255,255,255,0.02); }
+
+/* Badge */
+.badge {
+  display:inline-flex;
+  align-items:center;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.badge-green { background:rgba(79,195,161,0.15); color:var(--accent); }
+.badge-yellow { background:rgba(247,201,110,0.15); color:var(--accent2); }
+.badge-red { background:rgba(224,92,92,0.15); color:var(--red); }
+.badge-gray { background:rgba(255,255,255,0.08); color:var(--muted); }
+
+/* Form inline */
+.form-row {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:14px;
+}
+
+.form-row.three { grid-template-columns:1fr 1fr 1fr; }
+.form-row.one { grid-template-columns:1fr; }
+
+.field label {
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.07em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+
+.field input, .field select, .field textarea {
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 12px;
+  color:var(--text);
+  font-size:14px;
+  font-family:'DM Sans',sans-serif;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(79,195,161,0.1);
+}
+
+.field select option { background:var(--surface); }
+.field textarea { min-height:80px; resize:vertical; }
+
+/* Tabs */
+.tabs {
+  display:flex;
+  gap:4px;
+  background:var(--surface);
+  border-radius:10px;
+  padding:4px;
+  margin-bottom:20px;
+  width:fit-content;
+}
+
+.tab {
+  padding:8px 18px;
+  border-radius:8px;
+  border:none;
+  background:none;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:600;
+  font-family:'DM Sans',sans-serif;
+  cursor:pointer;
+  transition:all .15s;
+}
+
+.tab.active { background:var(--accent); color:#0a0d14; }
+
+/* Hamburger */
+.hamburger {
+  display:none;
+  flex-direction:column;
+  gap:5px;
+  cursor:pointer;
+  padding:6px;
+  background:none;
+  border:none;
+}
+.hamburger span {
+  display:block;
+  width:22px; height:2px;
+  background:var(--text);
+  border-radius:2px;
+  transition:.3s;
+}
+
+/* Overlay */
+.overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  z-index:99;
+}
+
+/* Mobile */
+@media(max-width:768px){
+  .hamburger { display:flex; }
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .overlay.open { display:block; }
+  .main { margin-left:0; }
+  .content { padding:16px; }
+  .form-row { grid-template-columns:1fr; }
+  .form-row.three { grid-template-columns:1fr; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .topbar { padding:12px 16px; }
+}
+
+/* Toast */
+.toast {
+  position:fixed;
+  bottom:24px; right:24px;
+  background:var(--surface);
+  border:1px solid var(--accent);
+  border-radius:10px;
+  padding:12px 20px;
+  color:var(--text);
+  font-size:14px;
+  z-index:9999;
+  opacity:0;
+  transform:translateY(10px);
+  transition:all .3s;
+  pointer-events:none;
+}
+.toast.show { opacity:1; transform:translateY(0); }
+.toast.error { border-color:var(--red); }
+
+/* Section headers */
+.sec-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+.sec-header h2 {
+  font-family:'Playfair Display',serif;
+  font-size:22px;
+  font-weight:700;
+}
+
+.sec-header p { font-size:13px; color:var(--muted); margin-top:2px; }
+
+/* Progress */
+.progress-bar {
+  height:6px;
+  background:var(--surface);
+  border-radius:3px;
+  overflow:hidden;
+  margin-top:8px;
+}
+.progress-fill {
+  height:100%;
+  border-radius:3px;
+  background:linear-gradient(90deg, var(--accent), var(--accent2));
+  transition:width .4s;
+}
+
+/* Empty */
+.empty {
+  text-align:center;
+  padding:40px;
+  color:var(--muted);
+  font-size:14px;
+}
+.empty .empty-icon { font-size:40px; margin-bottom:10px; }
+
+/* Modal */
+.modal-backdrop {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.7);
+  z-index:200;
+  align-items:center;
+  justify-content:center;
+}
+.modal-backdrop.open { display:flex; }
+.modal {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px;
+  width:480px;
+  max-width:95vw;
+  max-height:85vh;
+  overflow-y:auto;
+  animation:fadeUp .3s ease;
+}
+.modal-title {
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  font-weight:700;
+  margin-bottom:20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.modal-close {
+  background:none;
+  border:none;
+  color:var(--muted);
+  cursor:pointer;
+  font-size:20px;
+}
+.modal-close:hover { color:var(--text); }
+.modal-footer {
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px solid var(--border);
+}
+
+/* Menu grid */
+.menu-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(160px, 1fr));
+  gap:14px;
+}
+.menu-item-card {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  text-align:center;
+  position:relative;
+}
+.menu-item-card .price-tag {
+  font-size:18px;
+  font-weight:700;
+  color:var(--accent);
+  margin:6px 0 4px;
+}
+.menu-item-card .item-name { font-size:13px; font-weight:600; }
+.menu-item-card .item-cat { font-size:11px; color:var(--muted); }
+.menu-item-card .item-emoji { font-size:32px; margin-bottom:4px; }
+.menu-item-card .item-actions {
+  display:flex;
+  gap:6px;
+  margin-top:10px;
+  justify-content:center;
+}
+
+/* Calc */
+.calc-btn {
+  background:var(--surface);
+  border:none;
+  color:var(--text);
+  font-size:18px;
+  font-weight:600;
+  font-family:'DM Sans',sans-serif;
+  padding:18px;
+  cursor:pointer;
+  transition:background .12s;
+}
+.calc-btn:hover { background:var(--surface2); }
+.calc-btn.op { color:var(--accent2); }
+.calc-btn.eq { background:var(--accent); color:#0a0d14; }
+.calc-btn.eq:hover { background:#38c9a5; }
+.calc-btn.span2 { grid-column:span 2; color:var(--red); }
+
+/* Note cards */
+.note-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  position:relative;
+  border-top:4px solid var(--accent);
+  transition:transform .15s;
+}
+.note-card:hover { transform:translateY(-2px); }
+.note-card.yellow { border-top-color:var(--accent2); }
+.note-card.red { border-top-color:var(--red); }
+.note-card .note-title { font-weight:700; font-size:14px; margin-bottom:8px; }
+.note-card .note-body { font-size:13px; color:var(--muted); line-height:1.6; }
+.note-card .note-meta { font-size:11px; color:var(--muted); margin-top:12px; display:flex; justify-content:space-between; align-items:center; }
+
+/* Bar chart */
+.bar-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.bar-label { width:110px; font-size:12px; color:var(--muted); text-align:right; flex-shrink:0; }
+.bar-track { flex:1; height:10px; background:var(--surface); border-radius:5px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:5px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .5s; }
+.bar-val { width:90px; font-size:12px; font-weight:700; color:var(--accent); }
+
+@media(max-width:768px){
+  #sec-fullreport > div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns:1fr !important; }
+  #sec-calculator > div[style*="320px"] { grid-template-columns:1fr !important; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="waterfall-bg"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="logo-icon">🌊</span>
+      <h1>Sharshara</h1>
+      <p>Kafe Boshqaruv Tizimi</p>
+    </div>
+    <div class="form-group">
+      <label>Login</label>
+      <input type="text" id="loginInput" placeholder="Login kiriting" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Parol</label>
+      <input type="password" id="passInput" placeholder="Parol kiriting">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Kirish →</button>
+    <div class="login-error" id="loginError">❌ Login yoki parol noto'g'ri!</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">🌊 Sharshara</div>
+      <div class="sub">Kafe Boshqaruv Paneli</div>
+    </div>
+    <div style="overflow-y:auto; flex:1;">
+      <div class="nav-section">Asosiy</div>
+      <button class="nav-item active" onclick="showSection('dashboard',this)">
+        <span class="icon">🏠</span> Bosh Sahifa
+      </button>
+      <button class="nav-item" onclick="showSection('orders',this)">
+        <span class="icon">🧾</span> Buyurtmalar
+        <span class="nav-badge" id="orderBadge">0</span>
+      </button>
+      <button class="nav-item" onclick="showSection('menu',this)">
+        <span class="icon">🍽️</span> Menyu
+      </button>
+
+      <div class="nav-section">Moliya</div>
+      <button class="nav-item" onclick="showSection('cashbox',this)">
+        <span class="icon">💰</span> Kassa
+      </button>
+      <button class="nav-item" onclick="showSection('debts',this)">
+        <span class="icon">📒</span> Qarz Daftar
+      </button>
+      <button class="nav-item" onclick="showSection('expenses',this)">
+        <span class="icon">📤</span> Xarajatlar
+      </button>
+
+      <div class="nav-section">Boshqaruv</div>
+      <button class="nav-item" onclick="showSection('staff',this)">
+        <span class="icon">👥</span> Ishchilar
+      </button>
+      <button class="nav-item" onclick="showSection('tables',this)">
+        <span class="icon">🪑</span> Stollar
+      </button>
+      <button class="nav-item" onclick="showSection('warehouse',this)">
+        <span class="icon">📦</span> Ombor
+      </button>
+      <button class="nav-item" onclick="showSection('reports',this)">
+        <span class="icon">📊</span> Hisobot
+      </button>
+      <button class="nav-item" onclick="showSection('fullreport',this)">
+        <span class="icon">📋</span> Jami Hisobotlar
+      </button>
+
+      <div class="nav-section">Qo'shimcha</div>
+      <button class="nav-item" onclick="showSection('notes',this)">
+        <span class="icon">📝</span> Eslatmalar
+      </button>
+      <button class="nav-item" onclick="showSection('calculator',this)">
+        <span class="icon">🧮</span> Kalkulyator
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar">A</div>
+        <div class="user-info">
+          <div class="name">Admin</div>
+          <div class="role">Kafe egasi</div>
+        </div>
+        <button class="logout-btn" title="Chiqish" onclick="doLogout()">⏻</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="hamburger" onclick="toggleSidebar()">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="page-title" id="pageTitle">Bosh Sahifa</div>
+      </div>
+      <div class="topbar-right">
+        <div class="date-badge" id="dateDisplay"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="section active" id="sec-dashboard">
+        <div class="sec-header">
+          <div><h2>Bugungi Holat</h2><p>Sharshara kafesi umumiy ko'rinishi</p></div>
+          <button class="btn btn-primary" onclick="refreshDashboard()">🔄 Yangilash</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card" style="--accent-glow:rgba(79,195,161,0.1)">
+            <div class="stat-icon">💰</div>
+            <div class="stat-label">Bugungi Daromad</div>
+            <div class="stat-val" id="dashRevenue">0 so'm</div>
+            <div class="stat-sub">Kassa hisobidan</div>
+          </div>
+          <div class="stat-card" style="--accent-glow:rgba(247,201,110,0.1)">
+            <div class="stat-icon">🧾</div>
+            <div class="stat-label">Buyurtmalar</div>
+            <div class="stat-val" id="dashOrders">0</div>
+            <div class="stat-sub">Bugun jami</div>
+          </div>
+          <div class="stat-card" style="--accent-glow:rgba(224,92,92,0.1)">
+            <div class="stat-icon">📒</div>
+            <div class="stat-label">Jami Qarzlar</div>
+            <div class="stat-val" id="dashDebts">0 so'm</div>
+            <div class="stat-sub">To'lanmagan</div>
+          </div>
+          <div class="stat-card" style="--accent-glow:rgba(79,195,161,0.08)">
+            <div class="stat-icon">👥</div>
+            <div class="stat-label">Ishchilar</div>
+            <div class="stat-val" id="dashStaff">0</div>
+            <div class="stat-sub">Ro'yxatda</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">So'nggi Buyurtmalar</div></div>
+            <div id="dashLastOrders"><div class="empty"><div class="empty-icon">🧾</div>Buyurtma yo'q</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Stollar Holati</div></div>
+            <div id="dashTables"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ORDERS ══ -->
+      <div class="section" id="sec-orders">
+        <div class="sec-header">
+          <div><h2>Buyurtmalar</h2><p>Barcha buyurtmalarni boshqarish</p></div>
+          <button class="btn btn-primary" onclick="openOrderModal()">+ Yangi Buyurtma</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="filterOrders('all',this)">Hammasi</button>
+          <button class="tab" onclick="filterOrders('active',this)">Faol</button>
+          <button class="tab" onclick="filterOrders('done',this)">Bajarilgan</button>
+          <button class="tab" onclick="filterOrders('cancelled',this)">Bekor</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Stol</th><th>Mahsulotlar</th><th>Summa</th><th>Holat</th><th>Vaqt</th><th>Amal</th></tr>
+            </thead>
+            <tbody id="ordersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ MENU ══ -->
+      <div class="section" id="sec-menu">
+        <div class="sec-header">
+          <div><h2>Menyu</h2><p>Taomlar va ichimliklar boshqaruvi</p></div>
+          <button class="btn btn-primary" onclick="openMenuModal()">+ Yangi Taom</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="filterMenu('all',this)">Hammasi</button>
+          <button class="tab" onclick="filterMenu('food',this)">🍽 Taomlar</button>
+          <button class="tab" onclick="filterMenu('drink',this)">🥤 Ichimliklar</button>
+          <button class="tab" onclick="filterMenu('dessert',this)">🍰 Desertlar</button>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+      </div>
+
+      <!-- ══ CASHBOX ══ -->
+      <div class="section" id="sec-cashbox">
+        <div class="sec-header">
+          <div><h2>Kassa</h2><p>Pul kirim va chiqimlarini kuzatish</p></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-primary" onclick="openCashModal('in')">+ Kirim</button>
+            <button class="btn btn-danger" onclick="openCashModal('out')">- Chiqim</button>
+          </div>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+          <div class="stat-card">
+            <div class="stat-icon">⬇️</div>
+            <div class="stat-label">Jami Kirim</div>
+            <div class="stat-val" style="color:var(--accent)" id="cashIn">0 so'm</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⬆️</div>
+            <div class="stat-label">Jami Chiqim</div>
+            <div class="stat-val" style="color:var(--red)" id="cashOut">0 so'm</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💵</div>
+            <div class="stat-label">Balans</div>
+            <div class="stat-val" id="cashBalance">0 so'm</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Tranzaksiyalar</div></div>
+          <table>
+            <thead><tr><th>#</th><th>Tur</th><th>Tavsif</th><th>Summa</th><th>Vaqt</th><th>Amal</th></tr></thead>
+            <tbody id="cashTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ DEBTS ══ -->
+      <div class="section" id="sec-debts">
+        <div class="sec-header">
+          <div><h2>Qarz Daftar</h2><p>Tanishlar va mijozlarga qarzlar</p></div>
+          <button class="btn btn-primary" onclick="openDebtModal()">+ Yangi Qarz</button>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+          <div class="stat-card">
+            <div class="stat-icon">📤</div>
+            <div class="stat-label">Berilgan Qarzlar</div>
+            <div class="stat-val" style="color:var(--red)" id="debtGiven">0 so'm</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📥</div>
+            <div class="stat-label">Olingan Qarzlar</div>
+            <div class="stat-val" style="color:var(--accent)" id="debtTaken">0 so'm</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚖️</div>
+            <div class="stat-label">Saldo</div>
+            <div class="stat-val" id="debtBalance">0 so'm</div>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="filterDebts('all',this)">Hammasi</button>
+          <button class="tab" onclick="filterDebts('unpaid',this)">To'lanmagan</button>
+          <button class="tab" onclick="filterDebts('paid',this)">To'langan</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>#</th><th>Ism</th><th>Tur</th><th>Summa</th><th>Sana</th><th>Holat</th><th>Izoh</th><th>Amal</th></tr></thead>
+            <tbody id="debtsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ EXPENSES ══ -->
+      <div class="section" id="sec-expenses">
+        <div class="sec-header">
+          <div><h2>Xarajatlar</h2><p>Kafening barcha xarajatlari</p></div>
+          <button class="btn btn-primary" onclick="openExpenseModal()">+ Xarajat Qo'shish</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>#</th><th>Kategoriya</th><th>Tavsif</th><th>Summa</th><th>Sana</th><th>Amal</th></tr></thead>
+            <tbody id="expensesTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ STAFF ══ -->
+      <div class="section" id="sec-staff">
+        <div class="sec-header">
+          <div><h2>Ishchilar</h2><p>Xodimlarni boshqarish</p></div>
+          <button class="btn btn-primary" onclick="openStaffModal()">+ Ishchi Qo'shish</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>#</th><th>Ism Familiya</th><th>Lavozim</th><th>Telefon</th><th>Maosh</th><th>Holat</th><th>Amal</th></tr></thead>
+            <tbody id="staffTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ TABLES ══ -->
+      <div class="section" id="sec-tables">
+        <div class="sec-header">
+          <div><h2>Stollar</h2><p>Stol holati va boshqaruvi</p></div>
+          <button class="btn btn-primary" onclick="openTableModal()">+ Stol Qo'shish</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;" id="tablesGrid"></div>
+      </div>
+
+      <!-- ══ WAREHOUSE ══ -->
+      <div class="section" id="sec-warehouse">
+        <div class="sec-header">
+          <div><h2>Ombor</h2><p>Mahsulot zaxiralari</p></div>
+          <button class="btn btn-primary" onclick="openWarehouseModal()">+ Mahsulot Qo'shish</button>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>#</th><th>Mahsulot</th><th>Miqdor</th><th>Birlik</th><th>Min. Chegara</th><th>Holat</th><th>Amal</th></tr></thead>
+            <tbody id="warehouseTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ REPORTS ══ -->
+      <div class="section" id="sec-reports">
+        <div class="sec-header">
+          <div><h2>Hisobotlar</h2><p>Moliyaviy va boshqaruv hisobotlari</p></div>
+        </div>
+        <div class="stats-grid" style="margin-bottom:20px;" id="reportStats"></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Eng ko'p buyurtma qilingan taomlar</div></div>
+          <div id="reportTopMenu"></div>
+        </div>
+      </div>
+
+      <!-- ══ FULL REPORT ══ -->
+      <div class="section" id="sec-fullreport">
+        <div class="sec-header">
+          <div><h2>Jami Hisobotlar</h2><p>To'liq moliyaviy va boshqaruv tahlili</p></div>
+          <button class="btn btn-primary" onclick="printReport()">🖨️ Chop etish</button>
+        </div>
+
+        <!-- Big Stats -->
+        <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:24px;" id="frStats"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+          <!-- Daromad chart -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">💰 Kassa Tahlili</div></div>
+            <div id="frCashChart"></div>
+          </div>
+          <!-- Xarajat kategoriyalari -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">📤 Xarajat Kategoriyalari</div></div>
+            <div id="frExpCats"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+          <!-- Qarz holati -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">📒 Qarz Holati</div></div>
+            <div id="frDebts"></div>
+          </div>
+          <!-- Ishchilar maoshi -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">👥 Ishchilar Maoshi</div></div>
+            <div id="frStaffSalary"></div>
+          </div>
+        </div>
+
+        <!-- To'lov turlari -->
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header"><div class="card-title">💳 To'lov Turlari Tahlili</div></div>
+          <div id="frPayments"></div>
+        </div>
+
+        <!-- Menyu narx reytingi -->
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header"><div class="card-title">🍽️ Menyu Narx Reytingi</div></div>
+          <div id="frMenuRating"></div>
+        </div>
+
+        <!-- Ombor holati -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">📦 Ombor Umumiy Holati</div></div>
+          <div id="frWarehouse"></div>
+        </div>
+      </div>
+
+      <!-- ══ NOTES ══ -->
+      <div class="section" id="sec-notes">
+        <div class="sec-header">
+          <div><h2>Eslatmalar</h2><p>Muhim eslatma va vazifalar</p></div>
+          <button class="btn btn-primary" onclick="openNoteModal()">+ Eslatma Qo'shish</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;" id="notesGrid">
+          <div class="empty" style="grid-column:1/-1"><div class="empty-icon">📝</div>Eslatma yo'q</div>
+        </div>
+      </div>
+
+      <!-- ══ CALCULATOR ══ -->
+      <div class="section" id="sec-calculator">
+        <div class="sec-header">
+          <div><h2>Kalkulyator</h2><p>Tez hisob-kitob</p></div>
+        </div>
+        <div style="display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start;">
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div id="calcDisplay" style="background:#0a0d14;padding:20px 20px 10px;text-align:right;">
+              <div id="calcExpr" style="color:var(--muted);font-size:13px;min-height:18px;"></div>
+              <div id="calcVal" style="font-size:36px;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif;">0</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);">
+              <button class="calc-btn span2" onclick="calcClear()">AC</button>
+              <button class="calc-btn" onclick="calcOp('%')">%</button>
+              <button class="calc-btn op" onclick="calcOp('÷')">÷</button>
+              <button class="calc-btn" onclick="calcNum('7')">7</button>
+              <button class="calc-btn" onclick="calcNum('8')">8</button>
+              <button class="calc-btn" onclick="calcNum('9')">9</button>
+              <button class="calc-btn op" onclick="calcOp('×')">×</button>
+              <button class="calc-btn" onclick="calcNum('4')">4</button>
+              <button class="calc-btn" onclick="calcNum('5')">5</button>
+              <button class="calc-btn" onclick="calcNum('6')">6</button>
+              <button class="calc-btn op" onclick="calcOp('−')">−</button>
+              <button class="calc-btn" onclick="calcNum('1')">1</button>
+              <button class="calc-btn" onclick="calcNum('2')">2</button>
+              <button class="calc-btn" onclick="calcNum('3')">3</button>
+              <button class="calc-btn op" onclick="calcOp('+')">+</button>
+              <button class="calc-btn" onclick="calcNum('0')" style="grid-column:span 2">0</button>
+              <button class="calc-btn" onclick="calcDot()">.</button>
+              <button class="calc-btn eq" onclick="calcEq()">=</button>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:14px;">
+              <div class="card-title" style="margin-bottom:14px;">⚡ Tez Hisob</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <div class="field"><label>Narx (so'm)</label><input type="number" id="qcPrice" placeholder="0" oninput="quickCalc()"></div>
+                </div>
+                <div>
+                  <div class="field"><label>Soni</label><input type="number" id="qcQty" placeholder="1" oninput="quickCalc()"></div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+                <div class="stat-card" style="padding:14px;">
+                  <div class="stat-label">Jami</div>
+                  <div style="font-size:20px;font-weight:700;color:var(--accent)" id="qcTotal">0 so'm</div>
+                </div>
+                <div class="stat-card" style="padding:14px;">
+                  <div class="stat-label">10% chegirma bilan</div>
+                  <div style="font-size:20px;font-weight:700;color:var(--accent2)" id="qcDiscount">0 so'm</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;">💡 Foiz Hisoblash</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="field"><label>Summa</label><input type="number" id="pcAmount" placeholder="0" oninput="pctCalc()"></div>
+                <div class="field"><label>Foiz (%)</label><input type="number" id="pcPct" placeholder="10" oninput="pctCalc()"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+                <div class="stat-card" style="padding:14px;">
+                  <div class="stat-label">Foiz miqdori</div>
+                  <div style="font-size:20px;font-weight:700;color:var(--accent)" id="pcResult">0 so'm</div>
+                </div>
+                <div class="stat-card" style="padding:14px;">
+                  <div class="stat-label">Chegirmadan keyin</div>
+                  <div style="font-size:20px;font-weight:700;color:var(--accent2)" id="pcAfter">0 so'm</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- Order Modal -->
+<div class="modal-backdrop" id="orderModal">
+  <div class="modal">
+    <div class="modal-title">🧾 Yangi Buyurtma <button class="modal-close" onclick="closeModal('orderModal')">✕</button></div>
+    <div class="form-row">
+      <div class="field">
+        <label>Stol raqami</label>
+        <select id="orderTable"><option value="">— Tanlang —</option></select>
+      </div>
+      <div class="field">
+        <label>Xodim</label>
+        <select id="orderStaff"><option value="">— Tanlang —</option></select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Taomlar (vergul bilan)</label>
+      <textarea id="orderItems" placeholder="Masalan: Lag'mon x2, Choy x3"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Summa (so'm)</label>
+        <input type="number" id="orderAmount" placeholder="0">
+      </div>
+      <div class="field">
+        <label>To'lov turi</label>
+        <select id="orderPayment">
+          <option>Naqd</option>
+          <option>Karta</option>
+          <option>Qarz</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('orderModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveOrder()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Menu Modal -->
+<div class="modal-backdrop" id="menuModal">
+  <div class="modal">
+    <div class="modal-title">🍽️ Yangi Taom <button class="modal-close" onclick="closeModal('menuModal')">✕</button></div>
+    <div class="form-row">
+      <div class="field">
+        <label>Taom nomi</label>
+        <input type="text" id="menuName" placeholder="Masalan: Lag'mon">
+      </div>
+      <div class="field">
+        <label>Emoji</label>
+        <input type="text" id="menuEmoji" placeholder="🍜" maxlength="2">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Narxi (so'm)</label>
+        <input type="number" id="menuPrice" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Kategoriya</label>
+        <select id="menuCat">
+          <option value="food">🍽 Taom</option>
+          <option value="drink">🥤 Ichimlik</option>
+          <option value="dessert">🍰 Desert</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('menuModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveMenu()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cash Modal -->
+<div class="modal-backdrop" id="cashModal">
+  <div class="modal">
+    <div class="modal-title" id="cashModalTitle">💰 Kirim <button class="modal-close" onclick="closeModal('cashModal')">✕</button></div>
+    <input type="hidden" id="cashType" value="in">
+    <div class="field" style="margin-bottom:14px;">
+      <label>Tavsif</label>
+      <input type="text" id="cashDesc" placeholder="Sabab yoki izoh...">
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Summa (so'm)</label>
+      <input type="number" id="cashAmount" placeholder="0">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('cashModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveCash()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Debt Modal -->
+<div class="modal-backdrop" id="debtModal">
+  <div class="modal">
+    <div class="modal-title">📒 Qarz Qo'shish <button class="modal-close" onclick="closeModal('debtModal')">✕</button></div>
+    <div class="form-row">
+      <div class="field">
+        <label>Ism Familiya</label>
+        <input type="text" id="debtName" placeholder="Tanish ismi">
+      </div>
+      <div class="field">
+        <label>Qarz turi</label>
+        <select id="debtType">
+          <option value="given">📤 Berilgan (biz berdik)</option>
+          <option value="taken">📥 Olingan (bizga berdi)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Summa (so'm)</label>
+        <input type="number" id="debtAmount" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Sana</label>
+        <input type="date" id="debtDate">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Izoh</label>
+      <input type="text" id="debtNote" placeholder="Ixtiyoriy izoh...">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('debtModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveDebt()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal-backdrop" id="expenseModal">
+  <div class="modal">
+    <div class="modal-title">📤 Xarajat Qo'shish <button class="modal-close" onclick="closeModal('expenseModal')">✕</button></div>
+    <div class="form-row">
+      <div class="field">
+        <label>Kategoriya</label>
+        <select id="expCat">
+          <option>Mahsulot xaridi</option>
+          <option>Kommunal</option>
+          <option>Maosh</option>
+          <option>Ta'mirlash</option>
+          <option>Boshqa</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sana</label>
+        <input type="date" id="expDate">
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Tavsif</label>
+      <input type="text" id="expDesc" placeholder="Xarajat haqida...">
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Summa (so'm)</label>
+      <input type="number" id="expAmount" placeholder="0">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('expenseModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveExpense()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Staff Modal -->
+<div class="modal-backdrop" id="staffModal">
+  <div class="modal">
+    <div class="modal-title">👤 Ishchi Qo'shish <button class="modal-close" onclick="closeModal('staffModal')">✕</button></div>
+    <div class="form-row">
+      <div class="field">
+        <label>Ism Familiya</label>
+        <input type="text" id="staffName" placeholder="To'liq ism">
+      </div>
+      <div class="field">
+        <label>Lavozim</label>
+        <select id="staffRole">
+          <option>Ofitsiant</option>
+          <option>Oshpaz</option>
+          <option>Kassir</option>
+          <option>Administrator</option>
+          <option>Barista</option>
+          <option>Posudo</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Telefon</label>
+        <input type="text" id="staffPhone" placeholder="+998...">
+      </div>
+      <div class="field">
+        <label>Oylik maosh (so'm)</label>
+        <input type="number" id="staffSalary" placeholder="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('staffModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveStaff()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Table Modal -->
+<div class="modal-backdrop" id="tableModal">
+  <div class="modal">
+    <div class="modal-title">🪑 Stol Qo'shish <button class="modal-close" onclick="closeModal('tableModal')">✕</button></div>
+    <div class="form-row">
+      <div class="field">
+        <label>Stol nomi / raqami</label>
+        <input type="text" id="tableName" placeholder="Masalan: Stol 1">
+      </div>
+      <div class="field">
+        <label>Sig'imi (odam)</label>
+        <input type="number" id="tableCap" placeholder="4" min="1" max="20">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('tableModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveTable()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Warehouse Modal -->
+<div class="modal-backdrop" id="warehouseModal">
+  <div class="modal">
+    <div class="modal-title">📦 Mahsulot Qo'shish <button class="modal-close" onclick="closeModal('warehouseModal')">✕</button></div>
+    <div class="form-row">
+      <div class="field">
+        <label>Mahsulot nomi</label>
+        <input type="text" id="whName" placeholder="Masalan: Un">
+      </div>
+      <div class="field">
+        <label>Birlik</label>
+        <select id="whUnit">
+          <option>kg</option><option>litr</option><option>dona</option><option>gramm</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Miqdor</label>
+        <input type="number" id="whQty" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Minimal chegara</label>
+        <input type="number" id="whMin" placeholder="5">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('warehouseModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveWarehouse()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Note Modal -->
+<div class="modal-backdrop" id="noteModal">
+  <div class="modal">
+    <div class="modal-title">📝 Eslatma Qo'shish <button class="modal-close" onclick="closeModal('noteModal')">✕</button></div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Sarlavha</label>
+      <input type="text" id="noteTitle" placeholder="Eslatma nomi...">
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Matn</label>
+      <textarea id="noteBody" placeholder="Eslatma matni..." style="min-height:100px;"></textarea>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Rang</label>
+      <select id="noteColor">
+        <option value="green">🟢 Yashil (Oddiy)</option>
+        <option value="yellow">🟡 Sariq (Muhim)</option>
+        <option value="red">🔴 Qizil (Shoshilinch)</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('noteModal')">Bekor</button>
+      <button class="btn btn-primary" onclick="saveNote()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ STATE ══
+const state = {
+  orders: [],
+  menu: [
+    {id:1,name:"Lag'mon",emoji:"🍜",price:25000,cat:"food"},
+    {id:2,name:"Shashlik",emoji:"🥩",price:35000,cat:"food"},
+    {id:3,name:"Manti",emoji:"🥟",price:30000,cat:"food"},
+    {id:4,name:"Choy",emoji:"☕",price:5000,cat:"drink"},
+    {id:5,name:"Kofe",emoji:"☕",price:12000,cat:"drink"},
+    {id:6,name:"Shirinshakar",emoji:"🍰",price:15000,cat:"dessert"},
+  ],
+  cash: [],
+  debts: [],
+  expenses: [],
+  staff: [
+    {id:1,name:"Sardor Karimov",role:"Ofitsiant",phone:"+998901234567",salary:2000000,active:true},
+    {id:2,name:"Malika Yusupova",role:"Oshpaz",phone:"+998901234568",salary:3000000,active:true},
+  ],
+  tables: [
+    {id:1,name:"Stol 1",cap:4,status:"free"},
+    {id:2,name:"Stol 2",cap:6,status:"free"},
+    {id:3,name:"Stol 3",cap:2,status:"free"},
+    {id:4,name:"VIP Xona",cap:10,status:"free"},
+  ],
+  warehouse: [
+    {id:1,name:"Un",unit:"kg",qty:50,min:10},
+    {id:2,name:"Go'sht",unit:"kg",qty:20,min:5},
+    {id:3,name:"Choy",unit:"gramm",qty:800,min:200},
+  ],
+  nextId: 100
+};
+
+function genId() { return ++state.nextId; }
+function fmt(n) { return Number(n).toLocaleString('uz-UZ') + " so'm"; }
+function timeNow() { return new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'}); }
+function today() { return new Date().toLocaleDateString('uz-UZ'); }
+
+// ══ LOGIN ══
+function doLogin(){
+  const l = document.getElementById('loginInput').value.trim();
+  const p = document.getElementById('passInput').value.trim();
+  if(l==='Admin' && p==='123456'){
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('app').style.display='block';
+    initApp();
+  } else {
+    document.getElementById('loginError').style.display='block';
+    setTimeout(()=>document.getElementById('loginError').style.display='none',3000);
+  }
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && document.getElementById('loginScreen').style.display!=='none') doLogin();
+});
+
+function doLogout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginInput').value='';
+  document.getElementById('passInput').value='';
+}
+
+// ══ INIT ══
+function initApp(){
+  setDate();
+  renderAll();
+}
+
+function setDate(){
+  const d = new Date();
+  const days=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+  document.getElementById('dateDisplay').textContent = days[d.getDay()] + ', ' + d.toLocaleDateString('uz-UZ');
+}
+
+function renderAll(){
+  renderDashboard();
+  renderOrders('all');
+  renderMenu('all');
+  renderCash();
+  renderDebts('all');
+  renderExpenses();
+  renderStaff();
+  renderTables();
+  renderWarehouse();
+  renderReports();
+  renderNotes();
+}
+
+// ══ NAVIGATION ══
+function showSection(id, btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const titles = {
+    dashboard:'Bosh Sahifa', orders:'Buyurtmalar', menu:'Menyu',
+    cashbox:'Kassa', debts:'Qarz Daftar', expenses:'Xarajatlar',
+    staff:'Ishchilar', tables:'Stollar', warehouse:'Ombor', reports:'Hisobotlar',
+    fullreport:'Jami Hisobotlar', notes:'Eslatmalar', calculator:'Kalkulyator'
+  };
+  document.getElementById('pageTitle').textContent = titles[id]||id;
+  if(id==='fullreport') renderFullReport();
+  if(id==='reports') renderReports();
+  closeSidebar();
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ══ TOAST ══
+function toast(msg, err=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err?' error':'');
+  setTimeout(()=>t.className='toast',2800);
+}
+
+// ══ MODAL ══
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ══ DASHBOARD ══
+function refreshDashboard(){ renderDashboard(); toast('Yangilandi ✓'); }
+
+function renderDashboard(){
+  // Revenue = cash in
+  const revenue = state.cash.filter(c=>c.type==='in').reduce((a,c)=>a+c.amount,0);
+  document.getElementById('dashRevenue').textContent = fmt(revenue);
+  document.getElementById('dashOrders').textContent = state.orders.length;
+  const totalDebt = state.debts.filter(d=>d.status==='unpaid' && d.type==='given').reduce((a,c)=>a+c.amount,0);
+  document.getElementById('dashDebts').textContent = fmt(totalDebt);
+  document.getElementById('dashStaff').textContent = state.staff.length;
+  document.getElementById('orderBadge').textContent = state.orders.filter(o=>o.status==='active').length;
+
+  // Last orders
+  const lo = document.getElementById('dashLastOrders');
+  const last = state.orders.slice(-5).reverse();
+  if(last.length===0){ lo.innerHTML='<div class="empty"><div class="empty-icon">🧾</div>Buyurtma yo\'q</div>'; return; }
+  lo.innerHTML='<table><thead><tr><th>Stol</th><th>Summa</th><th>Holat</th></tr></thead><tbody>'+
+    last.map(o=>`<tr><td>${o.table}</td><td>${fmt(o.amount)}</td><td>${statusBadge(o.status)}</td></tr>`).join('')+'</tbody></table>';
+
+  // Tables
+  const tg = document.getElementById('dashTables');
+  tg.innerHTML = state.tables.map(t=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:14px;">${t.name}</span>
+      <span class="badge ${t.status==='busy'?'badge-red':'badge-green'}">${t.status==='busy'?'Band':'Bo\'sh'}</span>
+    </div>`).join('');
+}
+
+// ══ ORDERS ══
+let orderFilter = 'all';
+
+function openOrderModal(){
+  // Populate dropdowns
+  const ts = document.getElementById('orderTable');
+  ts.innerHTML = '<option value="">— Stol —</option>' + state.tables.map(t=>`<option>${t.name}</option>`).join('');
+  const ss = document.getElementById('orderStaff');
+  ss.innerHTML = '<option value="">— Xodim —</option>' + state.staff.map(s=>`<option>${s.name}</option>`).join('');
+  openModal('orderModal');
+}
+
+function saveOrder(){
+  const table = document.getElementById('orderTable').value;
+  const staff = document.getElementById('orderStaff').value;
+  const items = document.getElementById('orderItems').value.trim();
+  const amount = Number(document.getElementById('orderAmount').value);
+  const payment = document.getElementById('orderPayment').value;
+  if(!table||!items||!amount){ toast('Maydonlarni to\'ldiring!',true); return; }
+  state.orders.push({id:genId(),table,staff,items,amount,payment,status:'active',time:timeNow()});
+  // Update table status
+  const t = state.tables.find(x=>x.name===table);
+  if(t) t.status='busy';
+  if(payment!=='Qarz'){
+    state.cash.push({id:genId(),type:'in',desc:`Buyurtma - ${table}`,amount,time:timeNow()});
+  }
+  closeModal('orderModal');
+  renderAll();
+  toast('Buyurtma qo\'shildi ✓');
+}
+
+function renderOrders(filter){
+  orderFilter = filter;
+  const tbody = document.getElementById('ordersTable');
+  let list = state.orders;
+  if(filter==='active') list = list.filter(o=>o.status==='active');
+  else if(filter==='done') list = list.filter(o=>o.status==='done');
+  else if(filter==='cancelled') list = list.filter(o=>o.status==='cancelled');
+  if(list.length===0){
+    tbody.innerHTML=`<tr><td colspan="7" class="empty">Buyurtma yo'q</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((o,i)=>`
+    <tr>
+      <td>#${o.id}</td>
+      <td>${o.table}</td>
+      <td style="max-width:180px;font-size:13px;">${o.items}</td>
+      <td style="color:var(--accent);font-weight:600;">${fmt(o.amount)}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td style="color:var(--muted)">${o.time}</td>
+      <td style="display:flex;gap:6px;">
+        ${o.status==='active'?`<button class="btn btn-primary" style="padding:5px 10px;font-size:12px;" onclick="completeOrder(${o.id})">✓ Bajarildi</button>`:''}
+        ${o.status==='active'?`<button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="cancelOrder(${o.id})">✕</button>`:''}
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="deleteOrder(${o.id})">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+function statusBadge(s){
+  if(s==='active') return '<span class="badge badge-yellow">⏳ Faol</span>';
+  if(s==='done') return '<span class="badge badge-green">✓ Bajarildi</span>';
+  return '<span class="badge badge-red">✕ Bekor</span>';
+}
+
+function completeOrder(id){
+  const o = state.orders.find(x=>x.id===id);
+  if(o){ o.status='done'; renderAll(); toast('Buyurtma bajarildi ✓'); }
+}
+function cancelOrder(id){
+  const o = state.orders.find(x=>x.id===id);
+  if(o){ o.status='cancelled'; renderAll(); toast('Buyurtma bekor qilindi'); }
+}
+function deleteOrder(id){
+  state.orders = state.orders.filter(x=>x.id!==id);
+  renderAll(); toast('O\'chirildi');
+}
+
+function filterOrders(f, btn){
+  document.querySelectorAll('#sec-orders .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderOrders(f);
+}
+
+// ══ MENU ══
+let menuFilter = 'all';
+
+function openMenuModal(){ openModal('menuModal'); }
+
+function saveMenu(){
+  const name = document.getElementById('menuName').value.trim();
+  const emoji = document.getElementById('menuEmoji').value.trim() || '🍽️';
+  const price = Number(document.getElementById('menuPrice').value);
+  const cat = document.getElementById('menuCat').value;
+  if(!name||!price){ toast('Maydonlarni to\'ldiring!',true); return; }
+  state.menu.push({id:genId(),name,emoji,price,cat});
+  closeModal('menuModal');
+  renderMenu(menuFilter);
+  toast('Taom qo\'shildi ✓');
+  document.getElementById('menuName').value='';
+  document.getElementById('menuPrice').value='';
+}
+
+function renderMenu(filter){
+  menuFilter = filter;
+  const grid = document.getElementById('menuGrid');
+  let list = state.menu;
+  if(filter!=='all') list = list.filter(m=>m.cat===filter);
+  if(list.length===0){ grid.innerHTML='<div class="empty"><div class="empty-icon">🍽️</div>Menyu bo\'sh</div>'; return; }
+  grid.innerHTML = list.map(m=>`
+    <div class="menu-item-card">
+      <div class="item-emoji">${m.emoji}</div>
+      <div class="item-name">${m.name}</div>
+      <div class="item-cat">${m.cat==='food'?'Taom':m.cat==='drink'?'Ichimlik':'Desert'}</div>
+      <div class="price-tag">${Number(m.price).toLocaleString('uz-UZ')}</div>
+      <div class="item-actions">
+        <button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteMenu(${m.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteMenu(id){ state.menu=state.menu.filter(x=>x.id!==id); renderMenu(menuFilter); toast('O\'chirildi'); }
+
+function filterMenu(f, btn){
+  document.querySelectorAll('#sec-menu .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderMenu(f);
+}
+
+// ══ CASH ══
+function openCashModal(type){
+  document.getElementById('cashType').value = type;
+  document.getElementById('cashModalTitle').innerHTML = (type==='in'?'💰 Kirim':'💸 Chiqim') + ' <button class="modal-close" onclick="closeModal(\'cashModal\')">✕</button>';
+  document.getElementById('cashDesc').value='';
+  document.getElementById('cashAmount').value='';
+  openModal('cashModal');
+}
+
+function saveCash(){
+  const type = document.getElementById('cashType').value;
+  const desc = document.getElementById('cashDesc').value.trim();
+  const amount = Number(document.getElementById('cashAmount').value);
+  if(!desc||!amount){ toast('Maydonlarni to\'ldiring!',true); return; }
+  state.cash.push({id:genId(),type,desc,amount,time:timeNow()});
+  closeModal('cashModal');
+  renderCash();
+  renderDashboard();
+  toast('Saqlandi ✓');
+}
+
+function renderCash(){
+  const cin = state.cash.filter(c=>c.type==='in').reduce((a,c)=>a+c.amount,0);
+  const cout = state.cash.filter(c=>c.type==='out').reduce((a,c)=>a+c.amount,0);
+  document.getElementById('cashIn').textContent = fmt(cin);
+  document.getElementById('cashOut').textContent = fmt(cout);
+  const bal = cin - cout;
+  const balEl = document.getElementById('cashBalance');
+  balEl.textContent = fmt(bal);
+  balEl.style.color = bal>=0 ? 'var(--accent)' : 'var(--red)';
+
+  const tbody = document.getElementById('cashTable');
+  if(state.cash.length===0){ tbody.innerHTML=`<tr><td colspan="6" class="empty">Tranzaksiya yo'q</td></tr>`; return; }
+  tbody.innerHTML = [...state.cash].reverse().map((c,i)=>`
+    <tr>
+      <td>${state.cash.length-i}</td>
+      <td><span class="badge ${c.type==='in'?'badge-green':'badge-red'}">${c.type==='in'?'⬇ Kirim':'⬆ Chiqim'}</span></td>
+      <td>${c.desc}</td>
+      <td style="font-weight:600;color:${c.type==='in'?'var(--accent)':'var(--red)'}">${fmt(c.amount)}</td>
+      <td style="color:var(--muted)">${c.time}</td>
+      <td><button class="btn btn-danger" style="padding:4px 10px;font-size:12px;" onclick="deleteCash(${c.id})">🗑</button></td>
+    </tr>`).join('');
+}
+
+function deleteCash(id){ state.cash=state.cash.filter(x=>x.id!==id); renderCash(); renderDashboard(); toast('O\'chirildi'); }
+
+// ══ DEBTS ══
+let debtFilter = 'all';
+
+function openDebtModal(){
+  document.getElementById('debtDate').value = new Date().toISOString().slice(0,10);
+  openModal('debtModal');
+}
+
+function saveDebt(){
+  const name = document.getElementById('debtName').value.trim();
+  const type = document.getElementById('debtType').value;
+  const amount = Number(document.getElementById('debtAmount').value);
+  const date = document.getElementById('debtDate').value;
+  const note = document.getElementById('debtNote').value.trim();
+  if(!name||!amount){ toast('Maydonlarni to\'ldiring!',true); return; }
+  state.debts.push({id:genId(),name,type,amount,date,note,status:'unpaid'});
+  closeModal('debtModal');
+  renderDebts(debtFilter);
+  renderDashboard();
+  toast('Qarz qo\'shildi ✓');
+  document.getElementById('debtName').value='';
+  document.getElementById('debtAmount').value='';
+  document.getElementById('debtNote').value='';
+}
+
+function renderDebts(filter){
+  debtFilter = filter;
+  let list = state.debts;
+  if(filter==='unpaid') list = list.filter(d=>d.status==='unpaid');
+  else if(filter==='paid') list = list.filter(d=>d.status==='paid');
+
+  const given = state.debts.filter(d=>d.type==='given' && d.status==='unpaid').reduce((a,c)=>a+c.amount,0);
+  const taken = state.debts.filter(d=>d.type==='taken' && d.status==='unpaid').reduce((a,c)=>a+c.amount,0);
+  document.getElementById('debtGiven').textContent = fmt(given);
+  document.getElementById('debtTaken').textContent = fmt(taken);
+  const bal = taken - given;
+  const bEl = document.getElementById('debtBalance');
+  bEl.textContent = fmt(Math.abs(bal));
+  bEl.style.color = bal>=0 ? 'var(--accent)' : 'var(--red)';
+
+  const tbody = document.getElementById('debtsTable');
+  if(list.length===0){ tbody.innerHTML=`<tr><td colspan="8" class="empty">Qarz yo'q</td></tr>`; return; }
+  tbody.innerHTML = list.map((d,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600">${d.name}</td>
+      <td><span class="badge ${d.type==='given'?'badge-red':'badge-green'}">${d.type==='given'?'📤 Berilgan':'📥 Olingan'}</span></td>
+      <td style="font-weight:700">${fmt(d.amount)}</td>
+      <td style="color:var(--muted);font-size:13px">${d.date}</td>
+      <td><span class="badge ${d.status==='paid'?'badge-green':'badge-yellow'}">${d.status==='paid'?'✓ To\'landi':'⏳ Kutilmoqda'}</span></td>
+      <td style="color:var(--muted);font-size:13px">${d.note||'—'}</td>
+      <td style="display:flex;gap:4px">
+        ${d.status==='unpaid'?`<button class="btn btn-primary" style="padding:5px 8px;font-size:11px" onclick="payDebt(${d.id})">✓ To'landi</button>`:''}
+        <button class="btn btn-danger" style="padding:5px 8px;font-size:11px" onclick="deleteDebt(${d.id})">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+function payDebt(id){ const d=state.debts.find(x=>x.id===id); if(d){d.status='paid';renderDebts(debtFilter);renderDashboard();toast('Qarz to\'landi ✓');} }
+function deleteDebt(id){ state.debts=state.debts.filter(x=>x.id!==id); renderDebts(debtFilter); renderDashboard(); toast('O\'chirildi'); }
+
+function filterDebts(f, btn){
+  document.querySelectorAll('#sec-debts .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderDebts(f);
+}
+
+// ══ EXPENSES ══
+function openExpenseModal(){
+  document.getElementById('expDate').value = new Date().toISOString().slice(0,10);
+  openModal('expenseModal');
+}
+
+function saveExpense(){
+  const cat = document.getElementById('expCat').value;
+  const desc = document.getElementById('expDesc').value.trim();
+  const amount = Number(document.getElementById('expAmount').value);
+  const date = document.getElementById('expDate').value;
+  if(!desc||!amount){ toast('Maydonlarni to\'ldiring!',true); return; }
+  state.expenses.push({id:genId(),cat,desc,amount,date});
+  state.cash.push({id:genId(),type:'out',desc:`Xarajat: ${cat}`,amount,time:timeNow()});
+  closeModal('expenseModal');
+  renderExpenses(); renderCash(); renderDashboard();
+  toast('Xarajat qo\'shildi ✓');
+  document.getElementById('expDesc').value='';
+  document.getElementById('expAmount').value='';
+}
+
+function renderExpenses(){
+  const tbody = document.getElementById('expensesTable');
+  if(state.expenses.length===0){ tbody.innerHTML=`<tr><td colspan="6" class="empty">Xarajat yo'q</td></tr>`; return; }
+  tbody.innerHTML = [...state.expenses].reverse().map((e,i)=>`
+    <tr>
+      <td>${state.expenses.length-i}</td>
+      <td><span class="badge badge-gray">${e.cat}</span></td>
+      <td>${e.desc}</td>
+      <td style="color:var(--red);font-weight:700">${fmt(e.amount)}</td>
+      <td style="color:var(--muted)">${e.date}</td>
+      <td><button class="btn btn-danger" style="padding:4px 10px;font-size:12px" onclick="deleteExpense(${e.id})">🗑</button></td>
+    </tr>`).join('');
+}
+
+function deleteExpense(id){ state.expenses=state.expenses.filter(x=>x.id!==id); renderExpenses(); toast('O\'chirildi'); }
+
+// ══ STAFF ══
+function openStaffModal(){ openModal('staffModal'); }
+
+function saveStaff(){
+  const name = document.getElementById('staffName').value.trim();
+  const role = document.getElementById('staffRole').value;
+  const phone = document.getElementById('staffPhone').value.trim();
+  const salary = Number(document.getElementById('staffSalary').value);
+  if(!name){ toast('Ismni kiriting!',true); return; }
+  state.staff.push({id:genId(),name,role,phone,salary,active:true});
+  closeModal('staffModal');
+  renderStaff(); renderDashboard();
+  toast('Ishchi qo\'shildi ✓');
+  document.getElementById('staffName').value='';
+  document.getElementById('staffPhone').value='';
+  document.getElementById('staffSalary').value='';
+}
+
+function renderStaff(){
+  const tbody = document.getElementById('staffTable');
+  if(state.staff.length===0){ tbody.innerHTML=`<tr><td colspan="7" class="empty">Ishchi yo'q</td></tr>`; return; }
+  tbody.innerHTML = state.staff.map((s,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600">${s.name}</td>
+      <td><span class="badge badge-gray">${s.role}</span></td>
+      <td style="color:var(--muted)">${s.phone||'—'}</td>
+      <td>${s.salary?fmt(s.salary):'—'}</td>
+      <td><span class="badge ${s.active?'badge-green':'badge-red'}">${s.active?'Faol':'Ishlamaydi'}</span></td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-warning" style="padding:5px 8px;font-size:11px" onclick="toggleStaff(${s.id})">${s.active?'⏸ To\'xtat':'▶ Faollashtir'}</button>
+        <button class="btn btn-danger" style="padding:5px 8px;font-size:11px" onclick="deleteStaff(${s.id})">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+function toggleStaff(id){ const s=state.staff.find(x=>x.id===id); if(s){s.active=!s.active;renderStaff();toast('Holat o\'zgartirildi ✓');} }
+function deleteStaff(id){ state.staff=state.staff.filter(x=>x.id!==id); renderStaff(); renderDashboard(); toast('O\'chirildi'); }
+
+// ══ TABLES ══
+function openTableModal(){ openModal('tableModal'); }
+
+function saveTable(){
+  const name = document.getElementById('tableName').value.trim();
+  const cap = Number(document.getElementById('tableCap').value)||4;
+  if(!name){ toast('Stol nomini kiriting!',true); return; }
+  state.tables.push({id:genId(),name,cap,status:'free'});
+  closeModal('tableModal');
+  renderTables(); renderDashboard();
+  toast('Stol qo\'shildi ✓');
+  document.getElementById('tableName').value='';
+  document.getElementById('tableCap').value='';
+}
+
+function renderTables(){
+  const grid = document.getElementById('tablesGrid');
+  grid.innerHTML = state.tables.map(t=>`
+    <div style="background:var(--card);border:1px solid ${t.status==='busy'?'rgba(224,92,92,0.4)':'var(--border)'};border-radius:14px;padding:20px;text-align:center;position:relative">
+      <div style="font-size:36px;margin-bottom:8px">${t.status==='busy'?'🔴':'🟢'}</div>
+      <div style="font-weight:700;font-size:15px">${t.name}</div>
+      <div style="color:var(--muted);font-size:12px;margin:4px 0">${t.cap} kishilik</div>
+      <span class="badge ${t.status==='busy'?'badge-red':'badge-green'}" style="margin:8px 0;display:inline-flex">${t.status==='busy'?'Band':'Bo\'sh'}</span>
+      <div style="display:flex;gap:6px;margin-top:10px;justify-content:center">
+        <button class="btn ${t.status==='busy'?'btn-ghost':'btn-warning'}" style="padding:5px 10px;font-size:11px" onclick="toggleTable(${t.id})">${t.status==='busy'?'Bo\'shat':'Band qil'}</button>
+        <button class="btn btn-danger" style="padding:5px 8px;font-size:11px" onclick="deleteTable(${t.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleTable(id){ const t=state.tables.find(x=>x.id===id); if(t){t.status=t.status==='busy'?'free':'busy';renderTables();renderDashboard();toast('Stol holati o\'zgartirildi');} }
+function deleteTable(id){ state.tables=state.tables.filter(x=>x.id!==id); renderTables(); renderDashboard(); toast('O\'chirildi'); }
+
+// ══ WAREHOUSE ══
+function openWarehouseModal(){ openModal('warehouseModal'); }
+
+function saveWarehouse(){
+  const name = document.getElementById('whName').value.trim();
+  const unit = document.getElementById('whUnit').value;
+  const qty = Number(document.getElementById('whQty').value);
+  const min = Number(document.getElementById('whMin').value)||5;
+  if(!name){ toast('Mahsulot nomini kiriting!',true); return; }
+  state.warehouse.push({id:genId(),name,unit,qty,min});
+  closeModal('warehouseModal');
+  renderWarehouse();
+  toast('Mahsulot qo\'shildi ✓');
+  document.getElementById('whName').value='';
+  document.getElementById('whQty').value='';
+}
+
+function renderWarehouse(){
+  const tbody = document.getElementById('warehouseTable');
+  if(state.warehouse.length===0){ tbody.innerHTML=`<tr><td colspan="7" class="empty">Ombor bo'sh</td></tr>`; return; }
+  tbody.innerHTML = state.warehouse.map((w,i)=>{
+    const pct = Math.min(100, Math.round((w.qty/Math.max(w.min*3,1))*100));
+    const low = w.qty <= w.min;
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600">${w.name}</td>
+      <td>
+        <div style="font-weight:700;color:${low?'var(--red)':'var(--text)'}">${w.qty}</div>
+        <div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:${pct}%;background:${low?'var(--red)':''}"></div></div>
+      </td>
+      <td style="color:var(--muted)">${w.unit}</td>
+      <td style="color:var(--muted)">${w.min}</td>
+      <td><span class="badge ${low?'badge-red':'badge-green'}">${low?'⚠ Kam':'✓ Yetarli'}</span></td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-primary" style="padding:4px 8px;font-size:11px" onclick="addWarehouse(${w.id})">+ Qo'sh</button>
+        <button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="deleteWarehouse(${w.id})">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function addWarehouse(id){
+  const qty = prompt('Qo\'shish miqdori:');
+  if(qty && !isNaN(qty)){
+    const w = state.warehouse.find(x=>x.id===id);
+    if(w){ w.qty += Number(qty); renderWarehouse(); toast('Miqdor qo\'shildi ✓'); }
+  }
+}
+function deleteWarehouse(id){ state.warehouse=state.warehouse.filter(x=>x.id!==id); renderWarehouse(); toast('O\'chirildi'); }
+
+// ══ REPORTS ══
+function renderReports(){
+  const totalRev = state.cash.filter(c=>c.type==='in').reduce((a,c)=>a+c.amount,0);
+  const totalExp = state.expenses.reduce((a,c)=>a+c.amount,0);
+  const totalDebt = state.debts.filter(d=>d.status==='unpaid' && d.type==='given').reduce((a,c)=>a+c.amount,0);
+  const profit = totalRev - totalExp;
+
+  document.getElementById('reportStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-label">Jami Daromad</div><div class="stat-val" style="color:var(--accent)">${fmt(totalRev)}</div></div>
+    <div class="stat-card"><div class="stat-icon">📤</div><div class="stat-label">Jami Xarajat</div><div class="stat-val" style="color:var(--red)">${fmt(totalExp)}</div></div>
+    <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-label">Sof Foyda</div><div class="stat-val" style="color:${profit>=0?'var(--accent)':'var(--red)'}">${fmt(profit)}</div></div>
+    <div class="stat-card"><div class="stat-icon">🧾</div><div class="stat-label">Jami Buyurtma</div><div class="stat-val">${state.orders.length}</div></div>`;
+
+  const top = document.getElementById('reportTopMenu');
+  if(state.menu.length===0){ top.innerHTML='<div class="empty">Menyu bo\'sh</div>'; return; }
+  top.innerHTML = state.menu.slice(0,6).map(m=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:24px">${m.emoji}</span>
+      <div style="flex:1"><div style="font-weight:600">${m.name}</div><div style="color:var(--muted);font-size:12px">${m.cat==='food'?'Taom':m.cat==='drink'?'Ichimlik':'Desert'}</div></div>
+      <div style="font-weight:700;color:var(--accent)">${fmt(m.price)}</div>
+    </div>`).join('');
+}
+
+// ══ FULL REPORT ══
+function renderFullReport(){
+  const totalRev = state.cash.filter(c=>c.type==='in').reduce((a,c)=>a+c.amount,0);
+  const totalOut = state.cash.filter(c=>c.type==='out').reduce((a,c)=>a+c.amount,0);
+  const totalExp = state.expenses.reduce((a,c)=>a+c.amount,0);
+  const profit = totalRev - totalOut;
+  const debtGiven = state.debts.filter(d=>d.type==='given'&&d.status==='unpaid').reduce((a,c)=>a+c.amount,0);
+  const debtTaken = state.debts.filter(d=>d.type==='taken'&&d.status==='unpaid').reduce((a,c)=>a+c.amount,0);
+  const totalSalary = state.staff.reduce((a,s)=>a+(s.salary||0),0);
+  const doneOrders = state.orders.filter(o=>o.status==='done').length;
+  const cancelOrders = state.orders.filter(o=>o.status==='cancelled').length;
+  const avgOrder = doneOrders>0 ? Math.round(state.orders.filter(o=>o.status==='done').reduce((a,o)=>a+o.amount,0)/doneOrders) : 0;
+
+  document.getElementById('frStats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-label">Jami Kirim</div><div class="stat-val" style="color:var(--accent)">${fmt(totalRev)}</div><div class="stat-sub">Kassadan</div></div>
+    <div class="stat-card"><div class="stat-icon">📤</div><div class="stat-label">Jami Chiqim</div><div class="stat-val" style="color:var(--red)">${fmt(totalOut)}</div><div class="stat-sub">Kassadan</div></div>
+    <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-label">Sof Foyda</div><div class="stat-val" style="color:${profit>=0?'var(--accent)':'var(--red)'}">${fmt(profit)}</div><div class="stat-sub">${profit>=0?'Daromad':'Zarar'}</div></div>
+    <div class="stat-card"><div class="stat-icon">🧾</div><div class="stat-label">Jami Buyurtma</div><div class="stat-val">${state.orders.length}</div><div class="stat-sub">✓${doneOrders} ✕${cancelOrders}</div></div>
+    <div class="stat-card"><div class="stat-icon">💳</div><div class="stat-label">O'rtacha Chek</div><div class="stat-val">${fmt(avgOrder)}</div><div class="stat-sub">Har bir buyurtma</div></div>
+    <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">Oylik Maosh</div><div class="stat-val" style="color:var(--accent2)">${fmt(totalSalary)}</div><div class="stat-sub">${state.staff.length} ishchi</div></div>`;
+
+  // Kassa bar chart
+  const cashMax = Math.max(totalRev, totalOut, 1);
+  document.getElementById('frCashChart').innerHTML = `
+    ${bar('Kirim', totalRev, cashMax, 'var(--accent)')}
+    ${bar('Chiqim', totalOut, cashMax, 'var(--red)')}
+    ${bar('Foyda', Math.max(0,profit), cashMax, 'var(--accent2)')}
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+        <span style="color:var(--muted)">Xarajatlar (alohida)</span>
+        <span style="color:var(--red);font-weight:700">${fmt(totalExp)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <span style="color:var(--muted)">Qarzlarga berilgan</span>
+        <span style="color:var(--red);font-weight:700">${fmt(debtGiven)}</span>
+      </div>
+    </div>`;
+
+  // Xarajat kategoriyalari
+  const cats = {};
+  state.expenses.forEach(e=>{ cats[e.cat]=(cats[e.cat]||0)+e.amount; });
+  const catMax = Math.max(...Object.values(cats),1);
+  document.getElementById('frExpCats').innerHTML = Object.keys(cats).length===0
+    ? '<div class="empty">Xarajat yo\'q</div>'
+    : Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>bar(k,v,catMax,'var(--accent2)')).join('');
+
+  // Qarz holati
+  const debtPaid = state.debts.filter(d=>d.status==='paid').length;
+  document.getElementById('frDebts').innerHTML = `
+    ${bar('Berilgan qarzlar', debtGiven, Math.max(debtGiven,debtTaken,1), 'var(--red)')}
+    ${bar('Olingan qarzlar', debtTaken, Math.max(debtGiven,debtTaken,1), 'var(--accent)')}
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:14px;">
+      <div><div style="font-size:11px;color:var(--muted)">Jami yozuv</div><div style="font-weight:700">${state.debts.length}</div></div>
+      <div><div style="font-size:11px;color:var(--muted)">To'langan</div><div style="font-weight:700;color:var(--accent)">${debtPaid}</div></div>
+      <div><div style="font-size:11px;color:var(--muted)">Kutilmoqda</div><div style="font-weight:700;color:var(--accent2)">${state.debts.length-debtPaid}</div></div>
+    </div>`;
+
+  // Ishchilar maoshi
+  const salMax = Math.max(...state.staff.map(s=>s.salary||0),1);
+  document.getElementById('frStaffSalary').innerHTML = state.staff.length===0
+    ? '<div class="empty">Ishchi yo\'q</div>'
+    : state.staff.map(s=>bar(s.name.split(' ')[0], s.salary||0, salMax, 'var(--accent)')).join('');
+
+  // To'lov turlari
+  const payTypes = {};
+  state.orders.forEach(o=>{ payTypes[o.payment]=(payTypes[o.payment]||0)+1; });
+  const payMax = Math.max(...Object.values(payTypes),1);
+  document.getElementById('frPayments').innerHTML = Object.keys(payTypes).length===0
+    ? '<div class="empty">Buyurtma yo\'q</div>'
+    : `<div style="display:flex;gap:20px;flex-wrap:wrap;">
+      ${Object.entries(payTypes).map(([k,v])=>`
+        <div class="stat-card" style="flex:1;min-width:120px;padding:14px;">
+          <div class="stat-icon">${k==='Naqd'?'💵':k==='Karta'?'💳':'📒'}</div>
+          <div class="stat-label">${k}</div>
+          <div class="stat-val">${v} ta</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(v/payMax*100)}%"></div></div>
+        </div>`).join('')}
+    </div>`;
+
+  // Menyu narx reytingi
+  const menuSorted = [...state.menu].sort((a,b)=>b.price-a.price);
+  const menuMax = menuSorted[0]?.price||1;
+  document.getElementById('frMenuRating').innerHTML = menuSorted.length===0
+    ? '<div class="empty">Menyu bo\'sh</div>'
+    : menuSorted.map(m=>`
+      <div class="bar-row">
+        <div class="bar-label">${m.emoji} ${m.name}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(m.price/menuMax*100)}%"></div></div>
+        <div class="bar-val">${Number(m.price).toLocaleString('uz-UZ')}</div>
+      </div>`).join('');
+
+  // Ombor holati
+  const whLow = state.warehouse.filter(w=>w.qty<=w.min);
+  document.getElementById('frWarehouse').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:14px;">
+      <div class="stat-card" style="padding:12px;"><div class="stat-label">Jami mahsulot</div><div class="stat-val">${state.warehouse.length}</div></div>
+      <div class="stat-card" style="padding:12px;"><div class="stat-label">Yetarli</div><div class="stat-val" style="color:var(--accent)">${state.warehouse.length-whLow.length}</div></div>
+      <div class="stat-card" style="padding:12px;"><div class="stat-label">Kam ✦</div><div class="stat-val" style="color:var(--red)">${whLow.length}</div></div>
+    </div>
+    ${whLow.length>0?`<div style="background:rgba(224,92,92,0.08);border:1px solid rgba(224,92,92,0.2);border-radius:10px;padding:12px;">
+      <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;">⚠ Zaxira kam mahsulotlar:</div>
+      ${whLow.map(w=>`<div style="font-size:13px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04);">${w.name} — <b style="color:var(--red)">${w.qty} ${w.unit}</b> (min: ${w.min})</div>`).join('')}
+    </div>`:'<div class="badge badge-green" style="font-size:13px;">✓ Barcha mahsulotlar yetarli</div>'}`;
+}
+
+function bar(label,val,max,color='var(--accent)'){
+  const pct = Math.round((val/Math.max(max,1))*100);
+  return `<div class="bar-row">
+    <div class="bar-label">${label}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    <div class="bar-val" style="color:${color}">${Number(val).toLocaleString('uz-UZ')}</div>
+  </div>`;
+}
+
+function printReport(){
+  window.print();
+}
+
+// ══ NOTES ══
+const notes = [];
+
+function openNoteModal(){ openModal('noteModal'); }
+
+function saveNote(){
+  const title = document.getElementById('noteTitle').value.trim();
+  const body = document.getElementById('noteBody').value.trim();
+  const color = document.getElementById('noteColor').value;
+  if(!title){ toast('Sarlavha kiriting!',true); return; }
+  notes.push({id:genId(),title,body,color,time:timeNow()});
+  closeModal('noteModal');
+  renderNotes();
+  toast('Eslatma saqlandi ✓');
+  document.getElementById('noteTitle').value='';
+  document.getElementById('noteBody').value='';
+}
+
+function renderNotes(){
+  const grid = document.getElementById('notesGrid');
+  if(notes.length===0){ grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📝</div>Eslatma yo\'q</div>'; return; }
+  grid.innerHTML = notes.map(n=>`
+    <div class="note-card ${n.color==='green'?'':''+n.color}">
+      <div class="note-title">${n.title}</div>
+      <div class="note-body">${n.body||'—'}</div>
+      <div class="note-meta">
+        <span>${n.time}</span>
+        <button class="btn btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteNote(${n.id})">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteNote(id){ const i=notes.findIndex(x=>x.id===id); if(i>-1){notes.splice(i,1);renderNotes();toast('O\'chirildi');} }
+
+// ══ CALCULATOR ══
+let calcCurrent = '0';
+let calcPrev = '';
+let calcOper = '';
+let calcReset = false;
+
+function calcNum(n){
+  if(calcReset){ calcCurrent=n; calcReset=false; }
+  else calcCurrent = calcCurrent==='0' ? n : calcCurrent+n;
+  document.getElementById('calcVal').textContent = Number(calcCurrent).toLocaleString('uz-UZ');
+}
+function calcDot(){
+  if(calcReset){calcCurrent='0';calcReset=false;}
+  if(!calcCurrent.includes('.')) calcCurrent+='.';
+  document.getElementById('calcVal').textContent = calcCurrent;
+}
+function calcOp(op){
+  if(op==='%'){
+    calcCurrent = String(parseFloat(calcCurrent)/100);
+    document.getElementById('calcVal').textContent = parseFloat(calcCurrent);
+    return;
+  }
+  calcPrev = calcCurrent;
+  calcOper = op;
+  document.getElementById('calcExpr').textContent = `${Number(calcPrev).toLocaleString('uz-UZ')} ${op}`;
+  calcReset = true;
+}
+function calcEq(){
+  if(!calcOper||!calcPrev) return;
+  let a=parseFloat(calcPrev), b=parseFloat(calcCurrent), res=0;
+  if(calcOper==='+') res=a+b;
+  else if(calcOper==='−') res=a-b;
+  else if(calcOper==='×') res=a*b;
+  else if(calcOper==='÷') res=b!==0?a/b:0;
+  document.getElementById('calcExpr').textContent = `${Number(a).toLocaleString('uz-UZ')} ${calcOper} ${Number(b).toLocaleString('uz-UZ')} =`;
+  calcCurrent = String(Math.round(res*100000)/100000);
+  document.getElementById('calcVal').textContent = Number(calcCurrent).toLocaleString('uz-UZ');
+  calcOper=''; calcPrev=''; calcReset=true;
+}
+function calcClear(){
+  calcCurrent='0'; calcPrev=''; calcOper=''; calcReset=false;
+  document.getElementById('calcVal').textContent='0';
+  document.getElementById('calcExpr').textContent='';
+}
+
+function quickCalc(){
+  const p=Number(document.getElementById('qcPrice').value)||0;
+  const q=Number(document.getElementById('qcQty').value)||1;
+  const total=p*q;
+  document.getElementById('qcTotal').textContent=fmt(total);
+  document.getElementById('qcDiscount').textContent=fmt(total*0.9);
+}
+
+function pctCalc(){
+  const a=Number(document.getElementById('pcAmount').value)||0;
+  const p=Number(document.getElementById('pcPct').value)||0;
+  const pctAmt=Math.round(a*p/100);
+  document.getElementById('pcResult').textContent=fmt(pctAmt);
+  document.getElementById('pcAfter').textContent=fmt(a-pctAmt);
+}
+
+// ══ INIT ══
+setDate();
+setInterval(setDate, 60000);
+</script>
+</body>
+</html>
